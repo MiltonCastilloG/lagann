@@ -1,0 +1,20 @@
+# Lagann local state (created on demand)
+/lagann-workspace.json
+/lagann.code-workspace
+/projects/
+/worktrees/
+/runtime/
+
+# Generated host adapter directories
+/.cursor/
+/.claude/
+/.agents/
+
+# Python / pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# OS
+.DS_Store

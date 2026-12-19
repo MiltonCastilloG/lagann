@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "projects": {
+    "example-app": {
+      "path": "projects/example-app",
+      "url": "git@github.com:org/example-app.git",
+      "default_branch": "main",
+      "remote": "origin",
+      "copy": [
+        ".env",
+        ".env.*"
+      ],
+      "post_create": [
+        "pnpm install --prefer-offline"
+      ]
+    }
+  }
+}

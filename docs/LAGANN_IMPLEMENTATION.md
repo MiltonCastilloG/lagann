@@ -60,11 +60,11 @@ lagann/
 ### `lagann-workspace.json`
 - `version`: integer (`1`).
 - `projects`: object keyed by kebab-case project name. Each entry has:
-  - `path`: path relative to Lagann root (`"."` for `lagann`, `"projects/<name>"` for cloned projects).
-  - `url`: git remote URL (optional; omitted for self).
+  - `path`: path relative to Lagann root (`"projects/<name>"`).
+  - `url`: git remote URL.
   - `default_branch`: string (e.g. `"main"`, `"dev"`).
   - `remote`: string (default `"origin"`).
-  - `copy`: list of relative file paths or globs (default `[".env", ".env.*"]` for installed projects, `[]` for self).
+  - `copy`: list of relative file paths or globs (default `[".env", ".env.*"]`).
   - `post_create`: list of shell commands to run inside new worktrees.
 
 ### `lagann.code-workspace`
@@ -86,7 +86,7 @@ All commands run via `python3 lagann.py <command> [options]`. Root directory is 
 
 | Command | Module | Options | Behavior |
 |---|---|---|---|
-| `sync` | `lagann/commands/sync.py` | *(none)* | Checks `git` is available; creates `projects/`, `worktrees/`, `runtime/skills/`, `runtime/agents/`; writes stub `lagann-workspace.json` (with self entry `lagann`) if absent; links `runtime/` into `.cursor/{skills,agents}`, `.claude/{skills,agents}`, and `.agents/skills` (relative symlinks with copy fallback) and renders `runtime/agents/*.md` into `.agents/agents/*.md` with Antigravity frontmatter (`name`, `description`, `subagent: true`, `mainAgent: false`); regenerates `lagann.code-workspace`. Writes no `CLAUDE.md`, `GEMINI.md`, or `.mdc` files. |
+| `sync` | `lagann/commands/sync.py` | *(none)* | Checks `git` is available; creates `projects/`, `worktrees/`, `runtime/skills/`, `runtime/agents/`; writes stub `lagann-workspace.json` (`{"version": 1, "projects": {}}`) if absent; links `runtime/` into `.cursor/{skills,agents}`, `.claude/{skills,agents}`, and `.agents/skills` (relative symlinks with copy fallback) and renders `runtime/agents/*.md` into `.agents/agents/*.md` with Antigravity frontmatter (`name`, `description`, `subagent: true`, `mainAgent: false`); regenerates `lagann.code-workspace`. Writes no `CLAUDE.md`, `GEMINI.md`, or `.mdc` files. |
 | `install-project` | `lagann/commands/install_project.py` | `--url <git-url>` (required), `--name <name>` (optional) | Derives kebab-case name from URL if omitted; refuses invalid names or collisions in registry/`projects/`; clones into `projects/<name>`; detects `default_branch` (`origin/HEAD`, fallback to checked-out branch); detects JS lockfile (`pnpm-lock.yaml` → `pnpm install --prefer-offline`, `package-lock.json` → `npm install`, `yarn.lock` → `yarn install`, none → `[]`) and runs install once in base checkout; updates `lagann-workspace.json` (bootstrapping stub if absent). On any post-clone failure, removes `projects/<name>` and restores original JSON. |
 | `install-skill` | `lagann/commands/install_skill.py` | `--source <git-url-or-path>` (required), `--name <name>` (optional), `--type skill\|agent` (optional), `--force` (optional) | Accepts a local directory/file or git URL (cloned to a temp dir). Auto-detects layout: directory with `SKILL.md` → `runtime/skills/<name>/`; single `.md` file → `runtime/agents/<name>.md`; repo containing `skills/` and/or `agents/` directories → copies each flat entry into `runtime/skills/` and `runtime/agents/`. Refuses overwriting existing entries unless `--force` is set. Runs `host_sync` afterward. |
 | `create` | `lagann/commands/create_worktree.py` | `--project <name>` (required), `--slug <slug>` (required), `--type feature\|fix\|chore\|docs\|refactor\|test\|perf` (default `feature`), `--branch <name>` (optional override), `--skip-pull` (optional) | Validates project exists and slug is kebab-case; refuses existing `worktrees/<project>-<slug>` or checked-out branch; switches base checkout to `<default_branch>` and pulls (warns rather than failing if pull fails, skipped with `--skip-pull`); runs `git worktree add -b <branch> <rel_path> <default_branch>`; expands and copies `copy` globs from base checkout (warns on missing); runs `post_create` commands in new worktree (leaves worktree in place on failure for inspection); regenerates `lagann.code-workspace`. |
@@ -106,6 +106,6 @@ All tests run against throwaway local bare `origin.git` repos in `tmp_path` (no 
 | `tests/test_install_project.py` | Clone, default branch detection, lockfile install selection, JSON update, collision refusal, full rollback of clone + JSON on failure |
 | `tests/test_install_skill.py` | Local skill dir, local agent `.md`, local git repo with `skills/` + `agents/`, overwrite refusal vs. `--force`, automatic host sync |
 | `tests/test_create_worktree.py` | Worktree + branch creation, `--branch` override, `copy` glob expansion & missing-file warnings, `post_create` execution, `.code-workspace` update, duplicate & bad-slug refusal |
-| `tests/test_ship_worktree.py` | Happy path (cloned & self project), `uncommitted` exit `2` vs. `--message`, conflict → resolve → resume in both worktree and base checkout (both staged `MERGE_HEAD` and already-committed), default-branch refusal |
+| `tests/test_ship_worktree.py` | Happy path, `uncommitted` exit `2` vs. `--message`, conflict → resolve → resume in both worktree and base checkout (both staged `MERGE_HEAD` and already-committed), default-branch refusal |
 | `tests/test_destroy_worktree.py` | Remote + local branch + worktree deletion, `--keep-remote`, idempotent re-run when folder already gone, refusal on default branch or path outside `worktrees/` |
 | `tests/test_list.py` | Lists registered projects and active worktrees accurately, including hyphenated project names |
