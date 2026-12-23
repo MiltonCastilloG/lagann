@@ -27,6 +27,28 @@ python3 lagann.py destroy --worktree <name-or-path> [--keep-remote]
 python3 lagann.py list
 ```
 
+## Per-project settings
+
+`install-project` adds an entry for each project to `lagann-workspace.json` (gitignored, local to your machine). Edit it to change how `create` sets up that project's worktrees:
+
+```json
+"my-app": {
+  "path": "projects/my-app",
+  "url": "git@github.com:org/my-app.git",
+  "default_branch": "main",
+  "remote": "origin",
+  "copy": ["**/.env", "**/.env.*"],
+  "post_create": ["pnpm install --prefer-offline"]
+}
+```
+
+- `default_branch` — branch new worktrees start from and `ship` merges into.
+- `remote` — git remote to pull from and push to.
+- `copy` — untracked files to copy from `projects/<name>` into each new worktree, as paths or globs. `**/.env` matches at any depth (handy for monorepos); `.env` matches only the project root. Files git already checked out are never overwritten, and `node_modules` is always skipped.
+- `post_create` — shell commands run in order inside each new worktree. `install-project` fills this in from the JS lockfile, if there is one.
+
+Changes apply to worktrees created afterwards, not existing ones. See `lagann-workspace.example.json` for a full file.
+
 ## Exit Codes
 
 - `0` — `status: "ok"`

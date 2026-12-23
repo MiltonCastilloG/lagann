@@ -10,7 +10,7 @@ from lagann import LagannError
 from lagann.git_ops import is_git_repo, run_git
 
 REGISTRY_FILENAME = "lagann-workspace.json"
-DEFAULT_COPY = [".env", ".env.*"]
+DEFAULT_COPY = ["**/.env", "**/.env.*"]
 
 
 def validate_name(value: str, label: str = "name") -> str:

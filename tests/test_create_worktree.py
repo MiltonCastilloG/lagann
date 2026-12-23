@@ -51,6 +51,36 @@ def test_create_worktree_copy_post_create_and_workspace(
     assert {"name": "demo-add-login", "path": "worktrees/demo-add-login"} in ws["folders"]
 
 
+def test_create_copies_nested_envs_by_default(
+    tmp_path: Path, lagann_root: Path, run_cli
+) -> None:
+    bare = make_bare_repo(
+        tmp_path, name="demo.git", files={"backend/.env.example": "KEY=\n"}
+    )
+    code, _ = run_cli(lagann_root, ["install-project", "--url", str(bare)])
+    assert code == 0
+    base = lagann_root / "projects" / "demo"
+    (base / ".env").write_text("ROOT=1\n", encoding="utf-8")
+    (base / "backend" / ".env").write_text("BACKEND=1\n", encoding="utf-8")
+    (base / "apps" / "api").mkdir(parents=True)
+    (base / "apps" / "api" / ".env.local").write_text("API=1\n", encoding="utf-8")
+    (base / "backend" / "node_modules" / "pkg").mkdir(parents=True)
+    (base / "backend" / "node_modules" / "pkg" / ".env").write_text("NOPE=1\n", encoding="utf-8")
+    # A local edit to a tracked file must not leak into the worktree
+    (base / "backend" / ".env.example").write_text("KEY=edited\n", encoding="utf-8")
+
+    code, data = run_cli(lagann_root, ["create", "--project", "demo", "--slug", "nested"])
+    assert code == 0
+    assert sorted(data["copied"]) == [".env", "apps/api/.env.local", "backend/.env"]
+
+    wt = lagann_root / "worktrees" / "demo-nested"
+    assert (wt / ".env").read_text(encoding="utf-8") == "ROOT=1\n"
+    assert (wt / "backend" / ".env").read_text(encoding="utf-8") == "BACKEND=1\n"
+    assert (wt / "apps" / "api" / ".env.local").read_text(encoding="utf-8") == "API=1\n"
+    assert (wt / "backend" / ".env.example").read_text(encoding="utf-8") == "KEY=\n"
+    assert not (wt / "backend" / "node_modules").exists()
+
+
 def test_create_type_and_branch_override_and_refusals(
     tmp_path: Path, lagann_root: Path, run_cli
 ) -> None:

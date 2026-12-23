@@ -64,7 +64,7 @@ lagann/
   - `url`: git remote URL.
   - `default_branch`: string (e.g. `"main"`, `"dev"`).
   - `remote`: string (default `"origin"`).
-  - `copy`: list of relative file paths or globs (default `[".env", ".env.*"]`).
+  - `copy`: list of relative file paths or globs (default `["**/.env", "**/.env.*"]`, matching the root and nested folders).
   - `post_create`: list of shell commands to run inside new worktrees.
 
 ### `lagann.code-workspace`

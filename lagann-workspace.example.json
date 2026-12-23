@@ -7,8 +7,8 @@
       "default_branch": "main",
       "remote": "origin",
       "copy": [
-        ".env",
-        ".env.*"
+        "**/.env",
+        "**/.env.*"
       ],
       "post_create": [
         "pnpm install --prefer-offline"

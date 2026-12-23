@@ -39,7 +39,7 @@ Concrete scenarios Lagann v1 must handle, structured by command so each item map
   - `package-lock.json` → sets `post_create: ["npm install"]` and runs it once.
   - `yarn.lock` → sets `post_create: ["yarn install"]` and runs it once.
   - No JS lockfile → sets `post_create: []` and skips install.
-- [ ] **Default config fields:** New entry includes `path: "projects/<name>"`, `url`, `default_branch`, `remote: "origin"`, `copy: [".env", ".env.*"]`, and `post_create`.
+- [ ] **Default config fields:** New entry includes `path: "projects/<name>"`, `url`, `default_branch`, `remote: "origin"`, `copy: ["**/.env", "**/.env.*"]`, and `post_create`.
 - [ ] **Path-safe name check:** Only rejects path-unsafe names (empty, `.`, `..`, `/`, `\`, whitespace) so `projects/<name>` stays inside `projects/`; trusts the user's `--name` otherwise.
 - [ ] **Collision refusal:** Returns lean `error` (`1`) if `<name>` already exists in `lagann-workspace.json` or `projects/<name>` already exists on disk, leaving existing state untouched.
 - [ ] **Clone & post-clone failure rollback:** Unreachable `--url` or any failed post-clone step (e.g., initial install fails) removes `projects/<name>`, restores original `lagann-workspace.json`, and returns lean `error` (`1`).
@@ -63,7 +63,7 @@ Concrete scenarios Lagann v1 must handle, structured by command so each item map
 - [ ] **Standard worktree creation:** `--project <name> --slug <slug>` creates `worktrees/<project>-<slug>` on `<type>/<slug>` (default `feature/<slug>`) from `<default_branch>` and updates `lagann.code-workspace`.
 - [ ] **Flexible `--type` & `--branch`:** Accepts any `--type <prefix>` string (default `feature`) or `--branch <custom>` override; lets `git` validate ref names and reject already-existing/checked-out branches (surfaced as lean `error`, `1`).
 - [ ] **Base checkout pull:** Switches `projects/<name>` to `<default_branch>` and pulls before branching. Pull failure emits a warning in JSON output and still creates the worktree (`ok`, `0`); `--skip-pull` skips pulling.
-- [ ] **Whitelisted config copy:** Expands `copy` globs (e.g., `.env`, `.env.*`) from `projects/<name>` into the new worktree; emits warnings for patterns matching no files without failing. Never copies or symlinks `node_modules`.
+- [ ] **Whitelisted config copy:** Expands `copy` globs (e.g., `**/.env`, `**/.env.*`, at any depth) from `projects/<name>` into the new worktree; emits warnings for patterns matching no files without failing. Never overwrites files git already checked out. Never copies or symlinks `node_modules`.
 - [ ] **`post_create` execution:** Runs configured `post_create` commands inside the new worktree. On failure, returns lean `error` (`1`) and leaves `worktrees/<project>-<slug>` in place for inspection.
 - [ ] **Safety & path checks:** Returns lean `error` (`1`) on unknown `--project`, path-unsafe `--slug` (empty, `.`, `..`, `/`, `\`, whitespace), or already-existing `worktrees/<project>-<slug>`.
 

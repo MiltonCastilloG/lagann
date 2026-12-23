@@ -41,7 +41,7 @@ Keep guardrails **disaster-only** with zero daily friction:
 - `destroy` refuses paths outside `worktrees/` and refuses default branches (`<base>`, `main`, `master`).
 - `ship` refuses default branches and never resolves merge conflicts silently — it leaves conflict markers intact and exits `2` so the user (or an agent in context) can resolve them and re-run `ship`.
 - `install-project` rolls back the clone and `lagann-workspace.json` on any failure.
-- `copy` is strictly for whitelisted untracked config files (e.g. `.env`, `.env.*`) — never copy or symlink `node_modules` across worktrees.
+- `copy` is strictly for whitelisted untracked config files (e.g. `**/.env`, `**/.env.*`, matching at any depth); files git already checked out are left alone — never copy or symlink `node_modules` across worktrees.
 - Never use `git push --force`, `git reset --hard`, or `git clean`.
 
 ---

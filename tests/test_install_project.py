@@ -19,7 +19,7 @@ def test_install_project_basic_and_default_branch(
     assert data["project"] == "my-service"
     assert data["default_branch"] == "dev"
     assert data["post_create"] == []
-    assert data["copy"] == [".env", ".env.*"]
+    assert data["copy"] == ["**/.env", "**/.env.*"]
     assert (lagann_root / "projects" / "my-service" / "README.md").is_file()
 
     reg = json.loads((lagann_root / "lagann-workspace.json").read_text(encoding="utf-8"))

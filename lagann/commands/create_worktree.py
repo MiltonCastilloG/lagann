@@ -32,6 +32,8 @@ def _copy_whitelisted_files(
         for src in matches:
             rel = src.relative_to(base_dir)
             dst = wt_path / rel
+            if dst.exists():  # tracked by git, or already copied by another pattern
+                continue
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
             copied.append(str(rel))
